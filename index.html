@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokedex</title>
     <link rel="stylesheet" href="./style.css">
-    <script src="./script.js"></script>
-
+    <script src="./script.js" defer></script>
 </head>
 
+<body onload="init()">
+    <header>
+        <h1>Pokedex</h1>
+    </header>
 
+    <main>
+        <ul id="characterList"></ul>
 
-<body>
-
+        <p id="error"></p>
+        <p id="loading" class="d-none">Lädt...</p>
+        <button id="loadMoreBtn" onclick="loadPokemon()">Mehr laden</button>
+    </main>
 </body>
 
 </html>
