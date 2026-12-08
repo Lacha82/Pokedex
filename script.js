@@ -36,18 +36,49 @@ function renderPokemon() {
 
 function pokemonTemplate(pokemon) {
     let image = pokemon.sprites.other["official-artwork"].front_default;
-
-    let typesHTML = "";
-    for (let i = 0; i < pokemon.types.length; i++) {
-        let typeName = pokemon.types[i].type.name;
-        typesHTML += `<span class="type ${typeName}">${typeName}</span>`;
-    }
+    let mainType = pokemon.types[0].type.name;
 
     return `
-        <li class="pokemon-card bg-${pokemon.types[0].type.name}">
-            <h2>#${pokemon.id} ${pokemon.name}</h2>
-            <img src="${image}" alt="${pokemon.name}" width="120">
-            <div class="types">${typesHTML}</div>
+        <li class="pokemon-card bg-${mainType}">
+            ${cardHeaderTemplate(pokemon)}
+            <div class="card-image-frame">
+                <img src="${image}" alt="${pokemon.name}">
+            </div>
+            ${cardInfoTemplate(pokemon)}
+            <div class="types">${typesTemplate(pokemon.types)}</div>
         </li>
     `;
+}
+
+
+function cardHeaderTemplate(pokemon) {
+    let hp = pokemon.stats[0].base_stat;
+
+    return `
+        <div class="card-header">
+            <h2>${pokemon.name}</h2>
+            <span class="card-hp">HP ${hp}</span>
+        </div>
+    `;
+}
+
+
+function cardInfoTemplate(pokemon) {
+    let number = String(pokemon.id).padStart(4, "0");
+    let height = pokemon.height / 10;
+    let weight = pokemon.weight / 10;
+
+    return `<p class="card-info">No. ${number} · HT ${height} m · WT ${weight} kg</p>`;
+}
+
+
+function typesTemplate(types) {
+    let typesHTML = "";
+
+    for (let i = 0; i < types.length; i++) {
+        let typeName = types[i].type.name;
+        typesHTML += `<span class="type bg-${typeName}">${typeName}</span>`;
+    }
+
+    return typesHTML;
 }
