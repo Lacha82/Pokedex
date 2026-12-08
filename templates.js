@@ -60,6 +60,11 @@ function typeTemplate(typeName) {
 }
 
 
+function notFoundTemplate() {
+    return `<p class="not-found" data-id="not-found">No match found.</p>`;
+}
+
+
 // ---------- Grosse Ansicht (Dialog) ----------
 
 function dialogTemplate(pokemon) {

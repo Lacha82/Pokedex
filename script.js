@@ -3,6 +3,7 @@ let offset = 0;
 let limit = 20;
 let currentIndex = 0;
 let statsChart;
+let isSearching = false;
 
 let statLabels = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
 let chartBackgroundColors = [
@@ -69,8 +70,59 @@ function hideLoading() {
 
 
 function renderPokemon() {
+    renderPokemonList(pokeList);
+}
+
+
+function renderPokemonList(list) {
+    document.getElementById("searchMessage").innerHTML = "";
     let listElement = document.getElementById("characterList");
-    listElement.innerHTML = pokeList.map((pokemon, index) => pokemonTemplate(pokemon, index)).join("");
+    listElement.innerHTML = list.map(pokemon => pokemonTemplate(pokemon, pokeList.indexOf(pokemon))).join("");
+}
+
+
+// ---------- Suche ----------
+
+function checkSearchInput() {
+    let searchText = document.getElementById("searchInput").value;
+    let searchButton = document.getElementById("searchButton");
+
+    if (searchText.length < 3) {
+        searchButton.disabled = true;
+        resetSearch();
+    } else {
+        searchButton.disabled = false;
+    }
+}
+
+
+function searchPokemon() {
+    let searchText = document.getElementById("searchInput").value.toLowerCase();
+    let results = pokeList.filter(pokemon => pokemon.name.includes(searchText));
+
+    if (results.length == 0) {
+        showNotFound();
+    } else {
+        renderPokemonList(results);
+    }
+
+    document.getElementById("loadMoreButton").classList.add("d-none");
+    isSearching = true;
+}
+
+
+function showNotFound() {
+    document.getElementById("characterList").innerHTML = "";
+    document.getElementById("searchMessage").innerHTML = notFoundTemplate();
+}
+
+
+function resetSearch() {
+    if (isSearching) {
+        isSearching = false;
+        renderPokemon();
+        document.getElementById("loadMoreButton").classList.remove("d-none");
+    }
 }
 
 

@@ -17,11 +17,18 @@
     <header>
         <div class="header-content">
             <h1>Pokedex</h1>
+            <div class="search">
+                <input id="searchInput" class="search-input" type="text" placeholder="Search (3+ letters)"
+                    data-id="search-input" aria-label="Search Pokémon by name" onkeyup="checkSearchInput()">
+                <button id="searchButton" class="search-button" data-id="search-button" aria-label="Search Pokémon"
+                    onclick="searchPokemon()" disabled>Search</button>
+            </div>
         </div>
     </header>
 
     <main data-id="content">
         <ul id="characterList" class="pokemon-list"></ul>
+        <div id="searchMessage"></div>
 
         <button id="loadMoreButton" class="load-more-button" data-id="load-more-button"
             aria-label="Load more Pokémon" onclick="loadPokemon()">Load more</button>

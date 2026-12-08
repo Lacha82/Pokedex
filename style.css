@@ -22,13 +22,53 @@ header {
     margin: 0 auto;
     padding: 16px 24px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
 }
 
 h1 {
     margin: 0;
     font-size: 32px;
+}
+
+.search {
+    display: flex;
+    gap: 8px;
+}
+
+.search-input {
+    width: 240px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 24px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.search-button {
+    padding: 8px 20px;
+    border: 2px solid #ffffff;
+    border-radius: 24px;
+    background-color: #1b1f3a;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.not-found {
+    margin: 32px 0 0 0;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
 }
 
 
@@ -325,6 +365,11 @@ main {
 
     h1 {
         font-size: 24px;
+    }
+
+    .search,
+    .search-input {
+        width: 100%;
     }
 
     .pokemon-list li,
