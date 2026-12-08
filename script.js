@@ -1,11 +1,26 @@
 let pokeList = [];
 let offset = 0;
 let limit = 20;
+let currentIndex = 0;
+let statsChart;
+
+let statLabels = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
+let chartBackgroundColors = [
+    "rgba(255, 99, 132, 0.2)", "rgba(255, 159, 64, 0.2)", "rgba(255, 205, 86, 0.2)",
+    "rgba(75, 192, 192, 0.2)", "rgba(54, 162, 235, 0.2)", "rgba(153, 102, 255, 0.2)"
+];
+let chartBorderColors = [
+    "rgb(255, 99, 132)", "rgb(255, 159, 64)", "rgb(255, 205, 86)",
+    "rgb(75, 192, 192)", "rgb(54, 162, 235)", "rgb(153, 102, 255)"
+];
+
 
 async function init() {
     await loadPokemon();
 }
 
+
+// ---------- Pokemon laden ----------
 
 async function loadPokemon() {
     showLoading();
@@ -26,11 +41,18 @@ async function loadPokemon() {
 
 
 async function loadPokemonDetails(results) {
-    for (let i = 0; i < results.length; i++) {
-        let response = await fetch(results[i].url);
-        let pokemon = await response.json();
-        pokeList.push(pokemon);
+    let pokemonPromises = results.map(loadSinglePokemon);
+    let newPokemon = await Promise.all(pokemonPromises);
+
+    for (let i = 0; i < newPokemon.length; i++) {
+        pokeList.push(newPokemon[i]);
     }
+}
+
+
+async function loadSinglePokemon(singleData) {
+    let response = await fetch(singleData.url);
+    return await response.json();
 }
 
 
@@ -48,59 +70,85 @@ function hideLoading() {
 
 function renderPokemon() {
     let listElement = document.getElementById("characterList");
-    listElement.innerHTML = "";
+    listElement.innerHTML = pokeList.map((pokemon, index) => pokemonTemplate(pokemon, index)).join("");
+}
 
-    for (let i = 0; i < pokeList.length; i++) {
-        listElement.innerHTML += pokemonTemplate(pokeList[i]);
+
+// ---------- Grosse Ansicht (Dialog) ----------
+
+function openDialog(index) {
+    currentIndex = index;
+    document.getElementById("pokemonDialog").showModal();
+    renderDialog();
+    document.body.classList.add("no-scroll");
+}
+
+
+function closeDialog() {
+    document.getElementById("pokemonDialog").close();
+}
+
+
+function enableScrolling() {
+    document.body.classList.remove("no-scroll");
+}
+
+
+function stopBubbling(event) {
+    event.stopPropagation();
+}
+
+
+function showNextPokemon() {
+    currentIndex++;
+    if (currentIndex >= pokeList.length) {
+        currentIndex = 0;
     }
+    renderDialog();
 }
 
 
-function pokemonTemplate(pokemon) {
-    let image = pokemon.sprites.other["official-artwork"].front_default;
-    let mainType = pokemon.types[0].type.name;
-
-    return `
-        <li class="pokemon-card bg-${mainType}">
-            ${cardHeaderTemplate(pokemon)}
-            <div class="card-image-frame">
-                <img src="${image}" alt="${pokemon.name}">
-            </div>
-            ${cardInfoTemplate(pokemon)}
-            <div class="types">${typesTemplate(pokemon.types)}</div>
-        </li>
-    `;
+function showPreviousPokemon() {
+    currentIndex--;
+    if (currentIndex < 0) {
+        currentIndex = pokeList.length - 1;
+    }
+    renderDialog();
 }
 
 
-function cardHeaderTemplate(pokemon) {
-    let hp = pokemon.stats[0].base_stat;
-
-    return `
-        <div class="card-header">
-            <h2>${pokemon.name}</h2>
-            <span class="card-hp">HP ${hp}</span>
-        </div>
-    `;
+function renderDialog() {
+    let pokemon = pokeList[currentIndex];
+    document.getElementById("dialogContent").innerHTML = dialogTemplate(pokemon);
+    renderChart(pokemon);
 }
 
 
-function cardInfoTemplate(pokemon) {
-    let number = String(pokemon.id).padStart(4, "0");
-    let height = pokemon.height / 10;
-    let weight = pokemon.weight / 10;
+// ---------- Stats-Diagramm (Chart.js) ----------
 
-    return `<p class="card-info">No. ${number} · HT ${height} m · WT ${weight} kg</p>`;
-}
-
-
-function typesTemplate(types) {
-    let typesHTML = "";
-
-    for (let i = 0; i < types.length; i++) {
-        let typeName = types[i].type.name;
-        typesHTML += `<span class="type bg-${typeName}">${typeName}</span>`;
+function renderChart(pokemon) {
+    if (statsChart) {
+        statsChart.destroy();
     }
 
-    return typesHTML;
+    let canvas = document.getElementById("statsChart");
+    statsChart = new Chart(canvas, chartConfig(pokemon));
+}
+
+
+function chartConfig(pokemon) {
+    return {
+        type: "bar",
+        data: {
+            labels: statLabels,
+            datasets: [{
+                label: "Base stats",
+                data: pokemon.stats.map(stat => stat.base_stat),
+                borderWidth: 1,
+                backgroundColor: chartBackgroundColors,
+                borderColor: chartBorderColors
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, max: 255 } } }
+    };
 }

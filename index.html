@@ -8,6 +8,8 @@
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
     <link rel="stylesheet" href="./style.css">
     <link rel="stylesheet" href="./styles/colors.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./templates.js" defer></script>
     <script src="./script.js" defer></script>
 </head>
 
@@ -18,7 +20,7 @@
         </div>
     </header>
 
-    <main>
+    <main data-id="content">
         <ul id="characterList" class="pokemon-list"></ul>
 
         <button id="loadMoreButton" class="load-more-button" data-id="load-more-button"
@@ -29,6 +31,11 @@
         <div class="spinner"></div>
         <p>Loading Pokémon...</p>
     </div>
+
+    <dialog id="pokemonDialog" class="pokemon-dialog" data-id="dialog" aria-label="Pokémon details"
+        onclick="closeDialog()" onclose="enableScrolling()">
+        <div id="dialogContent"></div>
+    </dialog>
 </body>
 
 </html>
