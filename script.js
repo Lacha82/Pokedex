@@ -44,10 +44,10 @@ function pokemonTemplate(pokemon) {
     }
 
     return `
-        <li>
+        <li class="pokemon-card bg-${pokemon.types[0].type.name}">
             <h2>#${pokemon.id} ${pokemon.name}</h2>
             <img src="${image}" alt="${pokemon.name}" width="120">
-            <div>${typesHTML}</div>
+            <div class="types">${typesHTML}</div>
         </li>
     `;
 }

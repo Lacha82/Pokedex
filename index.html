@@ -6,18 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokedex</title>
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./styles/colors.css">
     <script src="./script.js" defer></script>
 </head>
 
 <body onload="init()">
     <header>
-        <h1>Pokedex</h1>
+        <div class="header-content">
+            <h1>Pokedex</h1>
+        </div>
     </header>
 
     <main>
-        <ul id="characterList"></ul>
+        <ul id="characterList" class="pokemon-list"></ul>
 
-        <button onclick="loadPokemon()">Mehr laden</button>
+        <button class="load-more-button" onclick="loadPokemon()">Mehr laden</button>
     </main>
 </body>
 
