@@ -1,0 +1,7 @@
+# Editor-Einstellungen
+.vscode/
+
+# Systemdateien
+.DS_Store
+Thumbs.db
+desktop.ini

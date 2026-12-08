@@ -1,24 +1,34 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokedex</title>
+    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./styles/colors.css">
     <script src="./script.js" defer></script>
 </head>
 
 <body onload="init()">
     <header>
-        <h1>Pokedex</h1>
+        <div class="header-content">
+            <h1>Pokedex</h1>
+        </div>
     </header>
 
     <main>
-        <ul id="characterList"></ul>
+        <ul id="characterList" class="pokemon-list"></ul>
 
-        <button onclick="loadPokemon()">Mehr laden</button>
+        <button id="loadMoreButton" class="load-more-button" data-id="load-more-button"
+            aria-label="Load more Pokémon" onclick="loadPokemon()">Load more</button>
     </main>
+
+    <div id="loadingScreen" class="loading-screen d-none">
+        <div class="spinner"></div>
+        <p>Loading Pokémon...</p>
+    </div>
 </body>
 
 </html>
