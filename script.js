@@ -8,19 +8,41 @@ async function init() {
 
 
 async function loadPokemon() {
-    let url = "https://pokeapi.co/api/v2/pokemon?limit=" + limit + "&offset=" + offset;
-    let response = await fetch(url);
-    let data = await response.json();
+    showLoading();
 
-    for (let i = 0; i < data.results.length; i++) {
-        let pokemonResponse = await fetch(data.results[i].url);
-        let pokemon = await pokemonResponse.json();
-        pokeList.push(pokemon);
+    try {
+        let url = "https://pokeapi.co/api/v2/pokemon?limit=" + limit + "&offset=" + offset;
+        let response = await fetch(url);
+        let data = await response.json();
+        await loadPokemonDetails(data.results);
+        offset = offset + limit;
+        renderPokemon();
+    } catch (error) {
+        console.error("Could not load Pokémon:", error);
     }
 
-    offset = offset + limit;
-    renderPokemon();
-    console.log(pokeList);
+    hideLoading();
+}
+
+
+async function loadPokemonDetails(results) {
+    for (let i = 0; i < results.length; i++) {
+        let response = await fetch(results[i].url);
+        let pokemon = await response.json();
+        pokeList.push(pokemon);
+    }
+}
+
+
+function showLoading() {
+    document.getElementById("loadingScreen").classList.remove("d-none");
+    document.getElementById("loadMoreButton").disabled = true;
+}
+
+
+function hideLoading() {
+    document.getElementById("loadingScreen").classList.add("d-none");
+    document.getElementById("loadMoreButton").disabled = false;
 }
 
 
