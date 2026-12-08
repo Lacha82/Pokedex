@@ -110,6 +110,7 @@ function checkSearchInput() {
         resetSearch();
     } else {
         searchButton.disabled = false;
+        searchPokemon();
     }
 }
 
@@ -122,7 +123,9 @@ async function searchPokemon() {
         await loadAllPokemonNames();
         let matches = allPokemonNames.filter(entry => entry.name.includes(searchText));
         let results = await Promise.all(matches.map(getPokemonDetails));
-        showSearchResults(results);
+        if (searchText == document.getElementById("searchInput").value.toLowerCase()) {
+            showSearchResults(results);
+        }
     } catch (error) {
         console.error("Search failed:", error);
     }
