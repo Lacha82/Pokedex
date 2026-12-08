@@ -97,7 +97,7 @@ function dialogNavigationTemplate() {
     return `
         <div class="dialog-navigation">
             <button class="arrow-button" data-id="prev-button" aria-label="Show previous Pokémon" onclick="showPreviousPokemon()">‹</button>
-            <span>${currentIndex + 1} / ${pokeList.length}</span>
+            <span>${currentIndex + 1} / ${shownList.length}</span>
             <button class="arrow-button" data-id="next-button" aria-label="Show next Pokémon" onclick="showNextPokemon()">›</button>
         </div>
     `;
