@@ -1,11 +1,31 @@
 let pokeList = [];
+let pokemonCache = [];
+let allPokemonNames = [];
+let shownList = [];
 let offset = 0;
 let limit = 20;
+let maxPokemon = 1025;
+let currentIndex = 0;
+let statsChart;
+let isSearching = false;
+
+let statLabels = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
+let chartBackgroundColors = [
+    "rgba(255, 99, 132, 0.2)", "rgba(255, 159, 64, 0.2)", "rgba(255, 205, 86, 0.2)",
+    "rgba(75, 192, 192, 0.2)", "rgba(54, 162, 235, 0.2)", "rgba(153, 102, 255, 0.2)"
+];
+let chartBorderColors = [
+    "rgb(255, 99, 132)", "rgb(255, 159, 64)", "rgb(255, 205, 86)",
+    "rgb(75, 192, 192)", "rgb(54, 162, 235)", "rgb(153, 102, 255)"
+];
+
 
 async function init() {
     await loadPokemon();
 }
 
+
+// ---------- Pokemon laden ----------
 
 async function loadPokemon() {
     showLoading();
@@ -26,11 +46,31 @@ async function loadPokemon() {
 
 
 async function loadPokemonDetails(results) {
-    for (let i = 0; i < results.length; i++) {
-        let response = await fetch(results[i].url);
-        let pokemon = await response.json();
-        pokeList.push(pokemon);
+    let pokemonPromises = results.map(getPokemonDetails);
+    let newPokemon = await Promise.all(pokemonPromises);
+
+    for (let i = 0; i < newPokemon.length; i++) {
+        pokeList.push(newPokemon[i]);
     }
+}
+
+
+async function getPokemonDetails(singleData) {
+    let cachedPokemon = pokemonCache.filter(pokemon => pokemon.name == singleData.name);
+
+    if (cachedPokemon.length > 0) {
+        return cachedPokemon[0];
+    }
+
+    let pokemon = await loadSinglePokemon(singleData);
+    pokemonCache.push(pokemon);
+    return pokemon;
+}
+
+
+async function loadSinglePokemon(singleData) {
+    let response = await fetch(singleData.url);
+    return await response.json();
 }
 
 
@@ -47,60 +87,174 @@ function hideLoading() {
 
 
 function renderPokemon() {
+    renderPokemonList(pokeList);
+}
+
+
+function renderPokemonList(list) {
+    shownList = list;
+    document.getElementById("searchMessage").innerHTML = "";
     let listElement = document.getElementById("characterList");
-    listElement.innerHTML = "";
+    listElement.innerHTML = list.map((pokemon, index) => pokemonTemplate(pokemon, index)).join("");
+}
 
-    for (let i = 0; i < pokeList.length; i++) {
-        listElement.innerHTML += pokemonTemplate(pokeList[i]);
+
+// ---------- Suche ----------
+
+function checkSearchInput() {
+    let searchText = document.getElementById("searchInput").value;
+    let searchButton = document.getElementById("searchButton");
+
+    if (searchText.length < 3) {
+        searchButton.disabled = true;
+        resetSearch();
+    } else {
+        searchButton.disabled = false;
+        searchPokemon();
     }
 }
 
 
-function pokemonTemplate(pokemon) {
-    let image = pokemon.sprites.other["official-artwork"].front_default;
-    let mainType = pokemon.types[0].type.name;
+async function searchPokemon() {
+    let searchText = document.getElementById("searchInput").value.toLowerCase();
+    showLoading();
 
-    return `
-        <li class="pokemon-card bg-${mainType}">
-            ${cardHeaderTemplate(pokemon)}
-            <div class="card-image-frame">
-                <img src="${image}" alt="${pokemon.name}">
-            </div>
-            ${cardInfoTemplate(pokemon)}
-            <div class="types">${typesTemplate(pokemon.types)}</div>
-        </li>
-    `;
-}
-
-
-function cardHeaderTemplate(pokemon) {
-    let hp = pokemon.stats[0].base_stat;
-
-    return `
-        <div class="card-header">
-            <h2>${pokemon.name}</h2>
-            <span class="card-hp">HP ${hp}</span>
-        </div>
-    `;
-}
-
-
-function cardInfoTemplate(pokemon) {
-    let number = String(pokemon.id).padStart(4, "0");
-    let height = pokemon.height / 10;
-    let weight = pokemon.weight / 10;
-
-    return `<p class="card-info">No. ${number} · HT ${height} m · WT ${weight} kg</p>`;
-}
-
-
-function typesTemplate(types) {
-    let typesHTML = "";
-
-    for (let i = 0; i < types.length; i++) {
-        let typeName = types[i].type.name;
-        typesHTML += `<span class="type bg-${typeName}">${typeName}</span>`;
+    try {
+        await loadAllPokemonNames();
+        let matches = allPokemonNames.filter(entry => entry.name.includes(searchText));
+        let results = await Promise.all(matches.map(getPokemonDetails));
+        if (searchText == document.getElementById("searchInput").value.toLowerCase()) {
+            showSearchResults(results);
+        }
+    } catch (error) {
+        console.error("Search failed:", error);
     }
 
-    return typesHTML;
+    hideLoading();
+}
+
+
+async function loadAllPokemonNames() {
+    if (allPokemonNames.length == 0) {
+        let url = "https://pokeapi.co/api/v2/pokemon?limit=" + maxPokemon + "&offset=0";
+        let response = await fetch(url);
+        let data = await response.json();
+        allPokemonNames = data.results;
+    }
+}
+
+
+function showSearchResults(results) {
+    if (results.length == 0) {
+        showNotFound();
+    } else {
+        renderPokemonList(results);
+    }
+
+    document.getElementById("loadMoreButton").classList.add("d-none");
+    document.getElementById("clearSearchButton").classList.remove("d-none");
+    isSearching = true;
+}
+
+
+function showNotFound() {
+    document.getElementById("characterList").innerHTML = "";
+    document.getElementById("searchMessage").innerHTML = notFoundTemplate();
+}
+
+
+function clearSearch() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("searchButton").disabled = true;
+    resetSearch();
+}
+
+
+function resetSearch() {
+    if (isSearching) {
+        isSearching = false;
+        renderPokemon();
+        document.getElementById("loadMoreButton").classList.remove("d-none");
+        document.getElementById("clearSearchButton").classList.add("d-none");
+    }
+}
+
+
+// ---------- Grosse Ansicht (Dialog) ----------
+
+function openDialog(index) {
+    currentIndex = index;
+    document.getElementById("pokemonDialog").showModal();
+    renderDialog();
+    document.body.classList.add("no-scroll");
+}
+
+
+function closeDialog() {
+    document.getElementById("pokemonDialog").close();
+}
+
+
+function enableScrolling() {
+    document.body.classList.remove("no-scroll");
+}
+
+
+function stopBubbling(event) {
+    event.stopPropagation();
+}
+
+
+function showNextPokemon() {
+    currentIndex++;
+    if (currentIndex >= shownList.length) {
+        currentIndex = 0;
+    }
+    renderDialog();
+}
+
+
+function showPreviousPokemon() {
+    currentIndex--;
+    if (currentIndex < 0) {
+        currentIndex = shownList.length - 1;
+    }
+    renderDialog();
+}
+
+
+function renderDialog() {
+    let pokemon = shownList[currentIndex];
+    document.getElementById("dialogContent").innerHTML = dialogTemplate(pokemon);
+    renderChart(pokemon);
+}
+
+
+// ---------- Stats-Diagramm (Chart.js) ----------
+
+function renderChart(pokemon) {
+    if (statsChart) {
+        statsChart.destroy();
+    }
+
+    let canvas = document.getElementById("statsChart");
+    statsChart = new Chart(canvas, chartConfig(pokemon));
+}
+
+
+function chartConfig(pokemon) {
+    return {
+        type: "bar",
+        data: {
+            labels: statLabels,
+            datasets: [{
+                label: "Base stats",
+                data: pokemon.stats.map(stat => stat.base_stat),
+                borderWidth: 1,
+                backgroundColor: chartBackgroundColors,
+                borderColor: chartBorderColors
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, max: 255 } } }
+    };
 }
