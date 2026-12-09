@@ -16,7 +16,10 @@
 <body onload="init()">
     <header>
         <div class="header-content">
-            <h1>Pokedex</h1>
+            <div class="logo-title">
+                <img src="./img/favicon.svg" alt="Pokedex logo" class="logo">
+                <h1>Pokedex</h1>
+            </div>
             <div class="search">
                 <input id="searchInput" class="search-input" type="text" placeholder="Search (3+ letters)"
                     data-id="search-input" aria-label="Search Pokémon by name" onkeyup="checkSearchInput()">
@@ -35,6 +38,9 @@
         <button id="loadMoreButton" class="load-more-button" data-id="load-more-button"
             aria-label="Load more Pokémon" onclick="loadPokemon()">Load more</button>
     </main>
+    <footer>
+        <a href="./imprint.html" class="footer-link">Imprint</a>
+    </footer>
 
     <div id="loadingScreen" class="loading-screen d-none">
         <div class="spinner"></div>
