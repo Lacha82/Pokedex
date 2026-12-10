@@ -3,6 +3,8 @@
 A Pokédex in the browser that looks like trading cards. It loads Pokémon from the [PokéAPI](https://pokeapi.co/), shows their stats in a chart and lets you search all 1025 Pokémon by name.
 Built with plain HTML, CSS and JavaScript. Chart.js draws the stats chart.
 
+**Live:** https://peterlachowski.developerakademie.net/12_POKEDEX/
+
 ![Small cards in the list view](assets/screenshot-cards.png)
 
 ![Big card with the stats chart](assets/screenshot-dialog.png)
